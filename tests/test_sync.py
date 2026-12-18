@@ -1,11 +1,14 @@
 import contextlib
 import importlib.util
 import io
+import json
+import os
 import sys
 import tempfile
 import unittest
 from datetime import datetime
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -215,6 +218,65 @@ class ExcelTest(SyncCase):
         path.write_bytes(b"not a workbook")
         with self.assertRaisesRegex(sync.SyncError, "damaged or protected"):
             sync.clean_file(path, self.rules)
+
+
+@unittest.skipUnless(importlib.util.find_spec("gspread"), "gspread is not installed")
+class GoogleErrorTest(SyncCase):
+    EMAIL = "robot@demo.iam.gserviceaccount.com"
+
+    def message_for(self, error, during="batch_update"):
+        """Run the real command with Google failing at one step, and return what the user sees."""
+        key_file = self.folder / "key.json"
+        key_file.write_text(json.dumps({"client_email": self.EMAIL}), encoding="utf-8")
+        settings = {"GOOGLE_APPLICATION_CREDENTIALS": str(key_file), "SHEET_TAB": "Orders"}
+        worksheet = FakeWorksheet()
+        setattr(worksheet, during, mock.Mock(side_effect=error))
+        shown = io.StringIO()
+        with (
+            mock.patch.dict(os.environ, settings),
+            mock.patch.object(sync, "open_sheet", return_value=worksheet),
+            contextlib.redirect_stdout(io.TextIOWrapper(io.BytesIO())),
+            contextlib.redirect_stderr(shown),
+        ):
+            arguments = [str(MESSY), "--target", "sheets", "--write", "--out", str(self.out)]
+            self.assertEqual(sync.main(arguments), 1)
+        self.assertEqual(len(shown.getvalue().splitlines()), 1)
+        return shown.getvalue()
+
+    def google_says(self, code, message):
+        from gspread.exceptions import APIError
+
+        answer = {"error": {"code": code, "message": message, "status": "ERROR"}}
+        return APIError(mock.Mock(json=lambda: answer))
+
+    def test_refused_access_names_the_address_to_share_with(self):
+        refused = self.google_says(403, "The caller does not have permission")
+        hidden = PermissionError()  # gspread raises this when it can't open the sheet
+        hidden.__cause__ = refused
+        self.assertIn(self.EMAIL, self.message_for(refused))
+        self.assertIn(self.EMAIL, self.message_for(hidden, during="get_all_values"))
+
+    def test_api_that_is_turned_off_is_not_reported_as_a_sharing_problem(self):
+        error = self.google_says(403, "Google Sheets API has not been used or it is disabled.")
+        message = self.message_for(error, during="get_all_values")
+        self.assertIn("Turn on the Google Sheets API", message)
+        self.assertNotIn(self.EMAIL, message)
+
+    def test_dropped_connection_is_explained(self):
+        import google.auth.exceptions
+        import requests
+
+        for error in (requests.ConnectionError("reset"), google.auth.exceptions.TransportError("reset")):
+            for step in ("get_all_values", "batch_update"):
+                self.assertIn("Can't reach Google", self.message_for(error, during=step))
+
+    def test_other_google_errors_show_what_google_said(self):
+        error = self.google_says(429, "Quota exceeded.")
+        self.assertIn("Google answered: Quota exceeded.", self.message_for(error))
+
+    def test_bugs_in_the_script_are_not_hidden(self):
+        with self.assertRaises(ZeroDivisionError):
+            self.message_for(ZeroDivisionError())
 
 
 if __name__ == "__main__":
