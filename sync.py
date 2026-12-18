@@ -5,6 +5,7 @@ Nothing is saved unless you pass --write.
 """
 
 import argparse
+import contextlib
 import csv
 import json
 import os
@@ -318,14 +319,49 @@ def open_sheet():
         client = gspread.service_account(
             filename=credentials, scopes=["https://www.googleapis.com/auth/spreadsheets"]
         )
-        return client.open_by_key(sheet_id).worksheet(tab)
-    except gspread.exceptions.WorksheetNotFound:
-        raise SyncError(f"The Google Sheet has no tab named {tab!r}.")
-    except (gspread.exceptions.GSpreadException, PermissionError, ValueError):
-        raise SyncError(
-            "Can't open the Google Sheet. Check the credentials file and SHEET_ID, "
-            "and share the sheet with the service account's email."
-        )
+    except ValueError:
+        raise SyncError("The key file isn't a Google service account key. Download it again as JSON.")
+    return client.open_by_key(sheet_id).worksheet(tab)
+
+
+@contextlib.contextmanager
+def google_errors_explained():
+    """Turn Google's technical errors into one line that says what to do."""
+    try:
+        yield
+    except SyncError:
+        raise
+    except Exception as error:
+        message = explain_google_error(error)
+        if message is None:
+            raise
+        raise SyncError(message) from error
+
+
+def explain_google_error(error):
+    from google.auth.exceptions import RefreshError, TransportError
+    from gspread.exceptions import APIError, SpreadsheetNotFound, WorksheetNotFound
+    from requests.exceptions import ConnectionError, Timeout
+
+    if isinstance(error, (ConnectionError, Timeout, TransportError)):
+        return "Can't reach Google. Check your connection and run again. Rows are never added twice."
+    if isinstance(error, RefreshError):
+        return "Google rejected the key file. The key may have been deleted, so create a new one."
+    if isinstance(error, SpreadsheetNotFound):
+        return "Google can't find that sheet. Check SHEET_ID in .env."
+    if isinstance(error, WorksheetNotFound):
+        return f"The Google Sheet has no tab named {os.environ['SHEET_TAB']!r}."
+    if isinstance(error, PermissionError):
+        error = error.__cause__  # gspread hides Google's answer in here
+    if not isinstance(error, APIError):
+        return None
+    if error.code == 403 and "disabled" in error.error["message"]:
+        return "Turn on the Google Sheets API in your Google Cloud project, then run again."
+    if error.code == 403:
+        key_file = Path(os.environ["GOOGLE_APPLICATION_CREDENTIALS"])
+        email = json.loads(key_file.read_text(encoding="utf-8"))["client_email"]
+        return f"Google refused access. Share the sheet with {email} as Editor, then run again."
+    return f"Google answered: {error.error['message']} Wait a minute and run again."
 
 
 def load_env(path):
@@ -428,8 +464,12 @@ def main(argv=None):
     sys.stdout.reconfigure(errors="replace")
     try:
         rules = load_rules(args.rules)
-        target = SheetsTarget(open_sheet()) if args.target == "sheets" else CsvTarget(args.out)
-        run(args.source, rules, target, args.out.with_name("rejected.csv"), args.write)
+        rejected_path = args.out.with_name("rejected.csv")
+        if args.target == "sheets":
+            with google_errors_explained():
+                run(args.source, rules, SheetsTarget(open_sheet()), rejected_path, args.write)
+        else:
+            run(args.source, rules, CsvTarget(args.out), rejected_path, args.write)
     except SyncError as error:
         print(f"Stopped: {error}", file=sys.stderr)
         return 1
