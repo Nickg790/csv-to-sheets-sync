@@ -1,0 +1,16 @@
+order_id,order_date,customer,email,phone,amount_usd,status
+ORD-1001,2026-11-02,Dana Whitfield,dana.whitfield@example.com,212-555-0101,49.90,Shipped
+ORD-1002,2026-11-03,Marcus Oyelaran,marcus.o@example.com,212-555-0102,1240.00,Shipped
+ORD-1003,2026-11-04,Priya Raman,priya.raman@example.com,212-555-0103,18.50,Shipped
+ORD-1004,2026-11-05,Elena García,elena.garcia@example.com,212-555-0104,75.00,Delivered
+ORD-1006,2026-11-06,Aisha Grant,aisha.grant@example.com,212-555-0106,210.00,Delivered
+ORD-1008,2026-11-07,"Hart, Julian",julian.hart@example.com,212-555-0108,2015.75,Shipped
+ORD-1009,2026-11-08,Sofia Lindqvist,sofia.lindqvist@example.com,,64.00,Pending
+ORD-1012,2026-11-10,Chris Okafor,chris.okafor@example.com,212-555-0112,-45.00,Refunded
+ORD-1013,2026-11-10,Mei Tanaka,mei.tanaka@example.com,212-555-0113,130.00,Cancelled
+ORD-1014,2026-11-11,Omar Haddad,omar.haddad@example.com,212-555-0114,88.88,Shipped
+ORD-1016,2026-11-12,Victor Almeida,victor.almeida@example.com,212-555-0116,99.00,Delivered
+ORD-1017,2026-11-13,Hannah Weiss,hannah.weiss@example.com,212-555-0117,12.00,Shipped
+ORD-1018,2026-11-13,Ravi Menon,ravi.menon@example.com,212-555-0118,3400.00,Pending
+ORD-1019,2026-11-14,Lucy Adeyemi,lucy.adeyemi@example.com,212-555-0119,41.75,Shipped
+ORD-1020,2026-11-14,Paul Reyes,paul.reyes@example.com,212-555-0120,7.99,Delivered

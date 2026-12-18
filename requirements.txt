@@ -1,0 +1,4 @@
+# Only needed for Excel files
+openpyxl>=3.1,<4
+# Only needed for --target sheets
+gspread>=6.2,<7

@@ -1,0 +1,25 @@
+Order ID,Order Date,Customer,Email,Phone,Amount,Status
+ORD-1001,2026-11-02,Dana Whitfield,dana.whitfield@example.com,(212) 555-0101,$49.90,Shipped
+ord-1002 ,11/03/2026,  Marcus Oyelaran,Marcus.O@Example.com,212.555.0102,"$1,240.00",shipped
+ORD-1003,4 Nov 2026,Priya  Raman,priya.raman@example.com,+1 212 555 0103,18.5,PENDING
+ORD-1001,2026-11-02,Dana Whitfield,dana.whitfield@example.com,212-555-0101,49.90,shipped
+ORD-1004,11/5/26,Elena García,elena.garcia@example.com,2125550104,USD 75,Delivered
+,11/05/2026,Tom Becker,tom.becker@example.com,(212) 555-0105,$32.00,Pending
+ORD-1006,2026-11-06,Aisha Grant,AISHA.GRANT@EXAMPLE.COM,212 555 0106,$210.00,complete
+ORD-1007,02/30/2026,Leo Novak,leo.novak@example.com,(212) 555-0107,$15.25,Shipped
+,,,,,,
+ORD-1008,Nov 7 2026,"Hart, Julian",julian.hart@example.com,1-212-555-0108,"2,015.75",in transit
+ORD-1003,2026-11-04,Priya Raman,priya.raman@example.com,(212) 555-0103,$18.50,Shipped
+ord-1009,2026-11-08,Sofia Lindqvist,sofia.lindqvist@example.com,,$64.00,Pending
+ORD-1010,11/09/2026,Ben Carter,ben.carter@example,(212) 555-0110,$27.30,Shipped
+ORD-1011,9 Nov 2026,Nadia Petrov,nadia.petrov@example.com,(212) 555-0111,TBD,Pending
+ORD-1012,2026-11-10,Chris Okafor,chris.okafor@example.com,212-555-0112,($45.00),Refunded
+ORD-1013,11/10/2026,Mei Tanaka,mei.tanaka@example.com,(212) 555-0113,$ 130.00,canceled
+ORD-1014,2026/11/11,Omar Haddad,omar.haddad@example.com,212.555.0114,$88.88,Shipped
+ORD-1006,2026-11-06,Aisha Grant,aisha.grant@example.com,(212) 555-0106,210,Delivered
+ORD-1015,11/12/2026,Grace Kim,grace.kim@example.com,555-0115,$54.10,Pending
+ORD-1016,12 Nov 2026,Victor  Almeida ,victor.almeida@example.com,(212) 555-0116,$99.00,delivered
+ORD-1017,2026-11-13,Hannah Weiss,hannah.weiss@example.com,(212) 555-0117,$12.00,shiped
+ORD-1018,11/13/2026,Ravi Menon,ravi.menon@example.com,(212) 555-0118,"$3,400.00",Pending
+ORD-1019,2026-11-14,Lucy Adeyemi,lucy.adeyemi@example.com,(212) 555-0119,$41.75,Shipped
+ORD-1020,11/14/2026,Paul Reyes,paul.reyes@example.com,(212) 555-0120,$7.99,Delivered

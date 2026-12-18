@@ -1,0 +1,33 @@
+{
+  "encoding": "utf-8-sig",
+  "key": "order_id",
+  "columns": {
+    "order_id": { "from": "Order ID", "type": "text", "case": "upper", "required": true },
+    "order_date": {
+      "from": "Order Date",
+      "type": "date",
+      "formats": ["%Y-%m-%d", "%Y/%m/%d", "%m/%d/%Y", "%m/%d/%y", "%d %b %Y", "%b %d %Y"],
+      "required": true
+    },
+    "customer": { "from": "Customer", "type": "text", "required": true },
+    "email": { "from": "Email", "type": "email", "required": true },
+    "phone": { "from": "Phone", "type": "phone_us" },
+    "amount_usd": { "from": "Amount", "type": "money", "required": true },
+    "status": {
+      "from": "Status",
+      "type": "choice",
+      "choices": {
+        "pending": "Pending",
+        "shipped": "Shipped",
+        "shiped": "Shipped",
+        "in transit": "Shipped",
+        "delivered": "Delivered",
+        "complete": "Delivered",
+        "refunded": "Refunded",
+        "cancelled": "Cancelled",
+        "canceled": "Cancelled"
+      },
+      "required": true
+    }
+  }
+}
